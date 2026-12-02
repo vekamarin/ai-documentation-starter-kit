@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Documentation Your AI Actually Needs · 5 Practical Tips</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',system-ui,sans-serif}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0B1120}
+  .mono{font-family:'JetBrains Mono',Consolas,monospace}
+
+  /* Fixed 16:9 stage, scaled to the screen */
+  #deck{position:absolute;width:1280px;height:720px;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden}
+
+  /* Slide engine */
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:56px 88px;opacity:0;pointer-events:none;transition:opacity .6s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1);transform:scale(.97) translateY(12px)}
+  .slide.active{opacity:1;pointer-events:auto;transform:scale(1) translateY(0)}
+
+  /* Staggered children */
+  .slide.active .anim{animation:fadeUp .5s cubic-bezier(.4,0,.2,1) both}
+  .slide.active .anim:nth-child(1){animation-delay:.1s}
+  .slide.active .anim:nth-child(2){animation-delay:.2s}
+  .slide.active .anim:nth-child(3){animation-delay:.3s}
+  .slide.active .anim:nth-child(4){animation-delay:.4s}
+  .slide.active .anim:nth-child(5){animation-delay:.5s}
+  .slide.active .anim:nth-child(6){animation-delay:.6s}
+  .slide.active .anim:nth-child(7){animation-delay:.7s}
+  .slide.active .anim:nth-child(8){animation-delay:.8s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Timeline bars grow-in */
+  .slide.active .grow{transform-origin:left center;animation:grow 1.2s .5s cubic-bezier(.4,0,.2,1) both}
+  .slide.active .grow-late{transform-origin:left center;animation:grow .6s 1.8s cubic-bezier(.4,0,.2,1) both}
+  .slide.active .grow-later{transform-origin:left center;animation:grow .6s 2.4s cubic-bezier(.4,0,.2,1) both}
+  .slide.active .fade-late{animation:fadeUp .5s 3.0s cubic-bezier(.4,0,.2,1) both}
+  .tl-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .tl{position:relative;width:900px;margin-top:34px}
+  .tl-axis{position:relative;height:1px;background:#1E293B;margin-top:14px}
+  .tl-tick{position:absolute;top:8px;transform:translateX(-50%);color:#64748B;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase}
+  .tl-row{position:relative;height:46px;margin-bottom:12px}
+  .tl-bar{position:absolute;top:0;height:46px;border-radius:8px}
+  .tl-lbl{position:absolute;top:0;height:46px;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+
+  /* Backgrounds */
+  .bg-base{background:linear-gradient(170deg,#0B1120 0%,#131C31 100%)}
+  .bg-warm{background:linear-gradient(170deg,#0B1120 0%,#1A1510 100%)}
+  .bg-cool{background:linear-gradient(170deg,#0B1120 0%,#0D1A2D 100%)}
+  .bg-accent{background:linear-gradient(170deg,#0B1120 0%,#0F1D15 100%)}
+  .bg-aidlc{background:linear-gradient(170deg,#0B1120 0%,#1A0F20 100%)}
+
+  /* Typography */
+  .sec{color:#7C8BA1;font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;margin-bottom:16px}
+  h1{color:#F1F5F9;font-weight:800;font-size:52px;line-height:1.1;letter-spacing:-.02em}
+  h2{color:#F1F5F9;font-weight:700;font-size:38px;line-height:1.15;letter-spacing:-.01em}
+  h3{color:#F1F5F9;font-weight:600;font-size:28px;line-height:1.25}
+  .sub{color:#A3B1C6;font-size:17px;line-height:1.65;margin-top:16px;max-width:740px}
+  .sub-sm{color:#A3B1C6;font-size:15px;line-height:1.6;margin-top:14px;max-width:860px}
+  .w{color:#FBBF24}.r{color:#FB7185}.g{color:#34D399}.b{color:#60A5FA}.p{color:#C084FC}.c{color:#38BDF8}.muted{color:#7C8BA1}
+
+  /* Code editor */
+  .editor{background:#0B1120;border:1px solid #1E293B;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+  .editor-bar{background:#151D2E;padding:10px 16px;display:flex;align-items:center;gap:8px}
+  .editor-dot{width:10px;height:10px;border-radius:50%}
+  .editor-title{color:#7C8BA1;font-size:12px;margin-left:8px;font-family:'JetBrains Mono',Consolas,monospace}
+  .editor-body,.editor-body *{font-family:'JetBrains Mono',Consolas,monospace}
+  .editor-body{padding:16px 20px;font-size:12.5px;line-height:1.85;color:#CBD5E1}
+  .dir{color:#38BDF8;font-weight:500}.file{color:#F1F5F9}.cm{color:#64748B}.tag{color:#FBBF24}.str{color:#34D399}.kw{color:#C084FC}.fn{color:#60A5FA}
+
+  /* Cards */
+  .card{background:rgba(30,41,59,.5);border:1px solid #1E293B;border-radius:14px;padding:20px 22px}
+  .card-hi{background:rgba(30,41,59,.35);border:1px solid #3B82F6;border-radius:14px;padding:20px 24px}
+  .card-g{background:rgba(30,41,59,.3);border:1px solid #22C55E;border-radius:14px;padding:18px 22px}
+  .card-r{background:rgba(30,41,59,.3);border:1px solid rgba(251,113,133,.35);border-radius:14px;padding:18px 22px}
+  .card-p{background:rgba(30,41,59,.3);border:1px solid rgba(192,132,252,.35);border-radius:14px;padding:18px 22px}
+  .lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+
+  /* Rows */
+  .gr-row{display:flex;gap:12px;align-items:stretch;margin-bottom:10px}
+  .gr-fail{flex:1;padding:12px 18px;border-radius:10px;background:rgba(251,113,133,.06);border:1px solid rgba(251,113,133,.22)}
+  .gr-arrow{display:flex;align-items:center;color:#475569;font-size:18px;flex-shrink:0}
+  .gr-fix{flex:1.25;padding:12px 18px;border-radius:10px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.22)}
+
+  /* Progress + counter */
+  #progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#38BDF8,#3B82F6);z-index:100;transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 12px rgba(56,189,248,.4)}
+  #counter{position:fixed;bottom:18px;right:32px;color:#94A3B8;font-size:15px;font-weight:600;z-index:100;font-variant-numeric:tabular-nums}
+  #nav-hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:#334155;font-size:11px;z-index:100;transition:opacity 1.5s;letter-spacing:.5px}
+
+  .bar-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="counter"></div>
+<div id="nav-hint">arrow keys / clicker to navigate · F for fullscreen</div>
+<div id="deck">
+
+<!-- S1: TITLE -->
+<div class="slide bg-base" id="s1">
+  <div class="anim" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="sec" style="margin-bottom:26px;color:#38BDF8">5 Practical Tips</div>
+    <h1 style="max-width:780px">The Documentation<br>Your AI <span class="c">Actually</span> Needs</h1>
+    <p class="sub" style="margin-top:20px;font-weight:400">How to write repo docs that make AI coding assistants (and your teammates) far more reliable</p>
+    <div style="margin-top:54px">
+      <p style="color:#F1F5F9;font-size:16px;font-weight:600">Veronica Marin Kramer</p>
+      <p style="color:#7C8BA1;font-size:13px;margin-top:4px">AI Systems Engineer · Hitachi Group</p>
+    </div>
+  </div>
+  <div style="position:absolute;right:-60px;top:-60px;width:520px;height:520px;background:radial-gradient(circle,rgba(56,189,248,.08) 0%,transparent 70%);pointer-events:none"></div>
+</div>
+
+<!-- S2: WHERE THESE TIPS COME FROM -->
+<div class="slide bg-base" id="s2">
+  <div class="anim sec">Where These Tips Come From</div>
+  <h2 class="anim">We learned this the hard way</h2>
+  <p class="anim sub-sm" style="margin-top:8px">Same team, same product, built twice with AI. The second time, we fixed our documentation first.</p>
+  <div class="anim tl" style="margin-top:26px">
+    <div class="tl-row">
+      <div class="tl-bar grow" style="left:23px;width:786px;background:linear-gradient(90deg,rgba(251,113,133,.10),rgba(251,113,133,.22));border:1px solid rgba(251,113,133,.35)"></div>
+      <div class="tl-lbl" style="left:43px"><span style="color:#FB7185;font-weight:700">Build 1 (V1)</span><span style="color:#CBD5E1">6 months</span><span class="muted">· 745 commits · no written specs</span></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-bar grow-late" style="left:623px;width:127px;background:linear-gradient(90deg,rgba(192,132,252,.12),rgba(192,132,252,.26));border:1px solid rgba(192,132,252,.45)"><span class="tl-in" style="color:#C084FC">Specs</span></div>
+      <div class="tl-bar grow-later" style="left:752px;width:107px;background:linear-gradient(90deg,rgba(52,211,153,.14),rgba(52,211,153,.28));border:1px solid rgba(52,211,153,.45)"><span class="tl-in" style="color:#34D399">Code</span></div>
+      <div class="tl-lbl fade-late" style="right:291px;justify-content:flex-end"><span style="color:#34D399;font-weight:700">Build 2 (V2)</span><span style="color:#CBD5E1">~2 months</span><span class="muted">· 4 wks specs, 24 days code</span></div>
+    </div>
+    <div class="tl-axis">
+      <span class="tl-tick" style="left:0">May</span><span class="tl-tick" style="left:141px">Jun</span><span class="tl-tick" style="left:277px">Jul</span><span class="tl-tick" style="left:418px">Aug</span><span class="tl-tick" style="left:559px">Sep</span><span class="tl-tick" style="left:695px">Oct</span><span class="tl-tick" style="left:836px">Nov</span>
+    </div>
+  </div>
+  <div class="fade-late" style="margin-top:46px;max-width:900px">
+    <p style="color:#A3B1C6;font-size:15px;line-height:1.6">Build 1 had an instructions file from week three, but no specs. It ended with <span class="r">93 mock-data files</span>, <span class="r">4,090-line monoliths</span>, and architectural drift.</p>
+    <p style="color:#F1F5F9;font-size:16.5px;font-weight:600;line-height:1.6;margin-top:12px">Here are the <span class="c">5 documentation tips</span> I wish we had before Build 1.</p>
+  </div>
+</div>
+
+<!-- S3: TIP 1 - DON'T LET AI GUESS YOUR DECISIONS -->
+<div class="slide bg-cool" id="s3">
+  <div class="anim sec c">Tip 01</div>
+  <h3 class="anim">Don't let AI <span class="c">guess</span> your decisions</h3>
+  <p class="anim sub-sm" style="margin-top:6px">Code shows what exists today, not your intent, boundaries, or rules. Without docs, AI doesn't stop and ask: it fills every blank on its own.</p>
+  <div class="anim" style="display:flex;align-items:center;gap:14px;margin-top:20px;margin-bottom:18px">
+    <span class="lbl muted" style="margin:0">Prompt</span>
+    <span class="mono" style="background:rgba(30,41,59,.7);border:1px solid #1E293B;border-radius:8px;padding:8px 16px;color:#F1F5F9;font-size:14.5px">Add a GET /orders endpoint</span>
+  </div>
+  <div style="display:flex;gap:12px;max-width:940px;margin-bottom:8px">
+    <div class="lbl muted" style="flex:1;margin:0">What the prompt didn't say</div><div style="width:30px"></div><div class="lbl r" style="flex:1;margin:0">What the AI picked on its own</div>
+  </div>
+  <div style="max-width:940px">
+    <div class="anim gr-row"><div class="card" style="flex:1;padding:11px 16px;color:#CBD5E1;font-size:14.5px">Where does the data come from?</div><div class="gr-arrow">→</div><div class="gr-fail" style="color:#CBD5E1;font-size:14.5px">Hardcodes sample data instead of querying the database</div></div>
+    <div class="anim gr-row"><div class="card" style="flex:1;padding:11px 16px;color:#CBD5E1;font-size:14.5px">Who is allowed to see which orders?</div><div class="gr-arrow">→</div><div class="gr-fail" style="color:#CBD5E1;font-size:14.5px">Returns every customer's records (no tenant scoping)</div></div>
+    <div class="anim gr-row"><div class="card" style="flex:1;padding:11px 16px;color:#CBD5E1;font-size:14.5px">How should packages and files be split?</div><div class="gr-arrow">→</div><div class="gr-fail" style="color:#CBD5E1;font-size:14.5px">Handler, business logic, and SQL in one giant file</div></div>
+    <div class="anim gr-row"><div class="card" style="flex:1;padding:11px 16px;color:#CBD5E1;font-size:14.5px">What already exists to reuse?</div><div class="gr-arrow">→</div><div class="gr-fail" style="color:#CBD5E1;font-size:14.5px">Rewrites error handling and helpers from scratch</div></div>
+  </div>
+  <p class="anim sub-sm" style="margin-top:12px;color:#F1F5F9;font-weight:500">Every guess looks reasonable in isolation. None of them were decided by you.</p>
+</div>
+
+<!-- S4: TIP 2 - FOUR TYPES OF DOCS -->
+<div class="slide bg-base" id="s4">
+  <div class="anim sec b">Tip 02</div>
+  <h3 class="anim">Four types of docs that actually help AI</h3>
+  <p class="anim sub-sm" style="margin-top:6px;margin-bottom:26px">Build commands in <span class="mono" style="color:#F1F5F9;font-size:13.5px">AGENTS.md</span> are a start. Adding the two on the right made the biggest difference for us.</p>
+  <div style="display:flex;gap:30px;max-width:1020px;align-items:stretch">
+    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+      <div class="anim lbl muted" style="margin-bottom:2px">Common starting point</div>
+      <div class="anim card" style="flex:1;padding:20px 22px;border-color:rgba(192,132,252,.28);background:rgba(30,41,59,.35)">
+        <div style="color:#C084FC;font-size:17px;font-weight:700">How-to guides / skills</div>
+        <div style="color:#A3B1C6;font-size:14.5px;margin-top:8px;line-height:1.55">How your team handles migrations, testing, error handling, mocks, and git commits.</div>
+      </div>
+      <div class="anim card" style="flex:1;padding:20px 22px;border-color:rgba(251,191,36,.28);background:rgba(30,41,59,.35)">
+        <div style="color:#FBBF24;font-size:17px;font-weight:700">Architecture &amp; data model</div>
+        <div style="color:#A3B1C6;font-size:14.5px;margin-top:8px;line-height:1.55">Package boundaries, core entities, data ownership, and what must stay isolated.</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+      <div class="anim lbl c" style="margin-bottom:2px">Often overlooked</div>
+      <div class="anim card" style="flex:1;padding:20px 22px;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.05)">
+        <div style="color:#34D399;font-size:17px;font-weight:700">Short feature specs</div>
+        <div style="color:#CBD5E1;font-size:14.5px;margin-top:8px;line-height:1.55">What a feature accepts, returns, edge cases, and how it fails gracefully, agreed on before coding starts.</div>
+      </div>
+      <div class="anim card" style="flex:1;padding:20px 22px;border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.05)">
+        <div style="color:#60A5FA;font-size:17px;font-weight:700">ADRs (Architecture Decision Records)</div>
+        <div style="color:#CBD5E1;font-size:14.5px;margin-top:8px;line-height:1.55">One short file per key choice: the context, alternatives, and <em>why</em> you picked this path.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5: TIP 3 - KEEP DOCS MODULAR, LINK NEVER COPY -->
+<div class="slide bg-aidlc" id="s5">
+  <div class="anim sec p">Tip 03</div>
+  <h3 class="anim">Keep docs modular. Link, never copy.</h3>
+  <p class="anim sub-sm" style="margin-top:6px">Don't dump all four into one giant instructions file. Keep the root file short and split details into focused files.</p>
+  <div class="anim" style="margin-top:20px;max-width:960px">
+    <div class="lbl r" style="margin-bottom:6px">One giant AGENTS.md (loaded on every prompt)</div>
+    <div style="display:flex;align-items:center;gap:18px">
+      <div style="display:flex;width:600px;height:36px;border-radius:8px;overflow:hidden;border:1px solid rgba(251,113,133,.5)">
+        <div class="bar-seg" style="width:24%;background:rgba(192,132,252,.3);color:#F3E8FF">All guides</div>
+        <div class="bar-seg" style="width:20%;background:rgba(251,191,36,.25);color:#FEF3C7">Architecture</div>
+        <div class="bar-seg" style="width:28%;background:rgba(52,211,153,.25);color:#D1FAE5">All feature specs</div>
+        <div class="bar-seg" style="width:28%;background:rgba(96,165,250,.35);color:#DBEAFE">All ADRs</div>
+      </div>
+      <div style="color:#FB7185;font-size:13.5px;line-height:1.4">Noisy &amp; expensive.<br>The rule that matters is buried.</div>
+    </div>
+  </div>
+  <div class="anim" style="margin-top:16px;max-width:960px">
+    <div class="lbl g" style="margin-bottom:6px">Short index + focused files (read when the task needs them)</div>
+    <div style="display:flex;align-items:center;gap:18px">
+      <div style="display:flex;width:600px;height:36px;border-radius:8px;overflow:hidden;border:1px solid rgba(52,211,153,.5)">
+        <div class="bar-seg" style="width:19%;background:rgba(96,165,250,.35);color:#DBEAFE">Short AGENTS.md</div>
+        <div class="bar-seg" style="width:12%;background:rgba(192,132,252,.3);color:#F3E8FF">1 guide</div>
+        <div class="bar-seg" style="width:18%;background:rgba(52,211,153,.25);color:#D1FAE5">1 spec + ADR</div>
+        <div class="bar-seg" style="width:51%;background:repeating-linear-gradient(45deg,rgba(30,41,59,.3) 0 8px,rgba(30,41,59,.6) 8px 16px);color:#7C8BA1">room for the actual task</div>
+      </div>
+      <div style="color:#34D399;font-size:13.5px;line-height:1.4">Focused &amp; fast.<br>Only relevant rules in view.</div>
+    </div>
+  </div>
+  <div class="anim" style="display:flex;gap:24px;margin-top:22px;max-width:980px;align-items:stretch">
+    <div class="editor" style="width:450px;flex-shrink:0">
+      <div class="editor-bar" style="padding:7px 14px"><div class="editor-dot" style="background:#EF4444"></div><div class="editor-dot" style="background:#FBBF24"></div><div class="editor-dot" style="background:#22C55E"></div><div class="editor-title">repo/</div></div>
+      <pre class="editor-body" style="margin:0;padding:12px 16px;font-size:12px;line-height:1.7"><span class="file">AGENTS.md</span>              <span class="cm"># short index + commands</span>
+<span class="dir">docs/</span>
+<span class="cm">├── </span><span class="kw">guides/</span><span class="file">testing.md</span>  <span class="cm"># how we work</span>
+<span class="cm">├── </span><span class="tag">architecture.md</span>    <span class="cm"># boundaries &amp; data model</span>
+<span class="cm">├── </span><span class="str">specs/</span><span class="file">orders.md</span>    <span class="cm"># contract &amp; edge cases</span>
+<span class="cm">└── </span><span class="fn">decisions/</span>
+<span class="cm">    └── </span><span class="file">adr-035.md</span>     <span class="cm"># why we chose it</span></pre>
+    </div>
+    <div class="card-p" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 22px">
+      <div class="lbl p" style="margin-bottom:6px">Single source of truth</div>
+      <p style="color:#CBD5E1;font-size:15px;line-height:1.6">Don't repeat the same rule across multiple files. When a spec or guide depends on a decision, link to it (<span class="mono fn" style="font-size:13px;white-space:nowrap">see docs/decisions/adr-035.md</span>).</p>
+      <p style="color:#F1F5F9;font-size:14.5px;font-weight:500;margin-top:10px">One source of truth, without one giant file.</p>
+    </div>
+  </div>
+</div>
+
+<!-- S6: TIP 4 - CONCRETE GUARDRAILS -->
+<div class="slide bg-warm" id="s6">
+  <div class="anim sec w">Tip 04</div>
+  <h3 class="anim">Turn past mistakes into documented rules</h3>
+  <p class="anim sub-sm" style="margin-top:4px;margin-bottom:22px">When a convention lives only in PR comments (or isn't written down at all), AI keeps making the same mistakes.</p>
+  <div style="max-width:980px">
+    <div class="anim gr-row">
+      <div class="gr-fail"><div class="lbl r" style="margin-bottom:5px">Recurring PR issue</div><div style="color:#CBD5E1;font-size:14.5px;line-height:1.45">AI keeps appending new handlers, business logic, and SQL into one growing file.</div></div>
+      <div class="gr-arrow">→</div>
+      <div class="gr-fix"><div class="lbl g" style="margin-bottom:5px">Documented rule · File boundaries</div><div style="color:#CBD5E1;font-size:14.5px;line-height:1.45">300-line soft limit per file. Handlers only parse and validate; logic and queries live in separate layers.</div></div>
+    </div>
+    <div class="anim gr-row">
+      <div class="gr-fail"><div class="lbl r" style="margin-bottom:5px">Recurring PR issue</div><div style="color:#CBD5E1;font-size:14.5px;line-height:1.45">AI reimplements an existing helper or pulls in a new third-party library on its own.</div></div>
+      <div class="gr-arrow">→</div>
+      <div class="gr-fix"><div class="lbl g" style="margin-bottom:5px">Documented rule · Reuse &amp; dependencies</div><div style="color:#CBD5E1;font-size:14.5px;line-height:1.45">Check <span class="mono" style="color:#F1F5F9;font-size:13px">internal/shared/</span> before writing utilities. No new external dependencies without an ADR.</div></div>
+    </div>
+    <div class="anim gr-row">
+      <div class="gr-fail"><div class="lbl r" style="margin-bottom:5px">Recurring PR issue</div><div style="color:#CBD5E1;font-size:14.5px;line-height:1.45">No written error convention: AI logs the same error at three layers or leaks raw DB errors to callers.</div></div>
+      <div class="gr-arrow">→</div>
+      <div class="gr-fix"><div class="lbl g" style="margin-bottom:5px">Documented rule · Error boundaries</div><div style="color:#CBD5E1;font-size:14.5px;line-height:1.45">Wrap errors with context in lower layers, log once at the API boundary, and return typed error codes.</div></div>
+    </div>
+  </div>
+  <p class="anim sub-sm" style="margin-top:16px;color:#F1F5F9;font-weight:500">Even when AI breaks a rule, a concrete written limit lets it review its own diff and fix it.</p>
+</div>
+
+<!-- S7: TIP 5 - AI DRAFTS, HUMANS REVIEW -->
+<div class="slide bg-accent" id="s7">
+  <div class="anim sec g">Tip 05</div>
+  <h2 class="anim" style="font-size:34px">You own the decisions. AI can write the first draft.</h2>
+  <p class="anim sub-sm" style="margin-top:6px">Nobody wants to write 10 pages of markdown from scratch. Let AI draft; you review and correct.</p>
+  <div style="display:flex;gap:32px;margin-top:26px;max-width:880px;align-items:center">
+    <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+      <div class="anim" style="display:flex;align-items:center;gap:14px"><svg width="16" height="16" style="flex-shrink:0"><path d="M2 8h12M8 2l6 6-6 6" stroke="#34D399" stroke-width="1.5" fill="none"/></svg><span style="color:#CBD5E1;font-size:15.5px">Have AI scan your repo and draft a short <span class="mono c" style="font-size:14px">AGENTS.md</span></span></div>
+      <div class="anim" style="display:flex;align-items:center;gap:14px"><svg width="16" height="16" style="flex-shrink:0"><path d="M2 8h12M8 2l6 6-6 6" stroke="#34D399" stroke-width="1.5" fill="none"/></svg><span style="color:#CBD5E1;font-size:15.5px">Talk through a design choice or paste notes: AI drafts the ADR</span></div>
+      <div class="anim" style="display:flex;align-items:center;gap:14px"><svg width="16" height="16" style="flex-shrink:0"><path d="M2 8h12M8 2l6 6-6 6" stroke="#34D399" stroke-width="1.5" fill="none"/></svg><span style="color:#CBD5E1;font-size:15.5px">Point AI at your database schema and migrations to document the data model</span></div>
+      <div class="anim" style="display:flex;align-items:center;gap:14px"><svg width="16" height="16" style="flex-shrink:0"><path d="M2 8h12M8 2l6 6-6 6" stroke="#34D399" stroke-width="1.5" fill="none"/></svg><span style="color:#CBD5E1;font-size:15.5px">Ask AI to audit your repo for recurring bad patterns and draft guardrails</span></div>
+    </div>
+    <div class="anim" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div class="card-r" style="padding:14px 20px;text-align:center;width:154px">
+        <svg width="32" height="32" viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><line x1="14" y1="16" x2="16" y2="16" stroke="#FB7185" stroke-width="2"/></svg>
+        <div style="color:#FB7185;font-size:13px;font-weight:500;margin-top:4px">Blank page</div>
+      </div>
+      <div style="color:#475569;font-size:14px">vs</div>
+      <div class="card-g" style="padding:14px 20px;text-align:center;width:154px">
+        <svg width="32" height="32" viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3" fill="none" stroke="#475569" stroke-width="1.5"/><line x1="14" y1="14" x2="34" y2="14" stroke="#64748B" stroke-width="1.5"/><line x1="14" y1="20" x2="30" y2="20" stroke="#64748B" stroke-width="1.5"/><line x1="14" y1="26" x2="32" y2="26" stroke="#34D399" stroke-width="2"/><line x1="14" y1="32" x2="28" y2="32" stroke="#64748B" stroke-width="1.5"/></svg>
+        <div style="color:#34D399;font-size:13px;font-weight:500;margin-top:4px">Draft to review</div>
+      </div>
+    </div>
+  </div>
+  <p class="anim sub-sm" style="margin-top:22px;color:#F1F5F9;font-weight:500">Reviewing a draft takes minutes, and these docs help new teammates just as much as the AI.</p>
+</div>
+
+<!-- S8: THANK YOU + COMPACT 5-TIP TAKEAWAY + QR -->
+<div class="slide bg-base" id="s8">
+  <div class="anim sec c">Questions?</div>
+  <h2 class="anim" style="font-size:40px">Thank you!</h2>
+  <div class="anim card" style="margin-top:22px;max-width:980px;padding:16px 24px;background:rgba(30,41,59,.35)">
+    <div class="lbl muted" style="margin-bottom:10px">Takeaway · 5 Practical Tips</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-size:13.5px;color:#A3B1C6;line-height:1.45">
+      <div><span class="c" style="font-weight:700;margin-right:8px">01</span>Don't let AI guess your decisions</div>
+      <div><span class="w" style="font-weight:700;margin-right:8px">04</span>Turn past mistakes into documented rules</div>
+      <div><span class="b" style="font-weight:700;margin-right:8px">02</span>Use four focused doc types (guides, arch, specs, ADRs)</div>
+      <div><span class="g" style="font-weight:700;margin-right:8px">05</span>You own the decisions; AI writes the first draft</div>
+      <div style="grid-column:span 2"><span class="p" style="font-weight:700;margin-right:8px">03</span>Keep docs modular. Link, never copy (one source of truth)</div>
+    </div>
+  </div>
+  <div class="anim" style="display:flex;gap:22px;align-items:stretch;margin-top:22px;max-width:980px">
+    <div class="card-hi" style="flex:1;padding:28px 34px;display:flex;flex-direction:column;justify-content:center">
+      <div class="lbl b" style="margin-bottom:8px">Connect</div>
+      <p style="color:#F1F5F9;font-size:23px;font-weight:700">Veronica Marin Kramer</p>
+      <p style="color:#60A5FA;font-size:16.5px;margin-top:6px;font-weight:500">linkedin.com/in/vekamarin</p>
+      <div style="height:1px;background:#1E293B;margin:18px 0"></div>
+      <div class="lbl g" style="margin-bottom:6px">Starter Kit, Copy-Paste Prompts &amp; Full Slides</div>
+      <p class="mono" style="color:#CBD5E1;font-size:13.5px">github.com/vekamarin/ai-documentation-starter-kit</p>
+    </div>
+    <div class="card-hi" style="padding:18px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="background:#FFFFFF;padding:12px;border-radius:10px;display:flex">
+        <svg xmlns="http://www.w3.org/2000/svg" width="152" height="152" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#0B1120" d="M 0,0 l 1,0 0,1 -1,0 z M 1,0 l 1,0 0,1 -1,0 z M 2,0 l 1,0 0,1 -1,0 z M 3,0 l 1,0 0,1 -1,0 z M 4,0 l 1,0 0,1 -1,0 z M 5,0 l 1,0 0,1 -1,0 z M 6,0 l 1,0 0,1 -1,0 z M 10,0 l 1,0 0,1 -1,0 z M 12,0 l 1,0 0,1 -1,0 z M 13,0 l 1,0 0,1 -1,0 z M 14,0 l 1,0 0,1 -1,0 z M 15,0 l 1,0 0,1 -1,0 z M 17,0 l 1,0 0,1 -1,0 z M 18,0 l 1,0 0,1 -1,0 z M 19,0 l 1,0 0,1 -1,0 z M 20,0 l 1,0 0,1 -1,0 z M 23,0 l 1,0 0,1 -1,0 z M 26,0 l 1,0 0,1 -1,0 z M 27,0 l 1,0 0,1 -1,0 z M 28,0 l 1,0 0,1 -1,0 z M 29,0 l 1,0 0,1 -1,0 z M 30,0 l 1,0 0,1 -1,0 z M 31,0 l 1,0 0,1 -1,0 z M 32,0 l 1,0 0,1 -1,0 z M 0,1 l 1,0 0,1 -1,0 z M 6,1 l 1,0 0,1 -1,0 z M 8,1 l 1,0 0,1 -1,0 z M 10,1 l 1,0 0,1 -1,0 z M 13,1 l 1,0 0,1 -1,0 z M 14,1 l 1,0 0,1 -1,0 z M 15,1 l 1,0 0,1 -1,0 z M 16,1 l 1,0 0,1 -1,0 z M 17,1 l 1,0 0,1 -1,0 z M 20,1 l 1,0 0,1 -1,0 z M 22,1 l 1,0 0,1 -1,0 z M 26,1 l 1,0 0,1 -1,0 z M 32,1 l 1,0 0,1 -1,0 z M 0,2 l 1,0 0,1 -1,0 z M 2,2 l 1,0 0,1 -1,0 z M 3,2 l 1,0 0,1 -1,0 z M 4,2 l 1,0 0,1 -1,0 z M 6,2 l 1,0 0,1 -1,0 z M 12,2 l 1,0 0,1 -1,0 z M 13,2 l 1,0 0,1 -1,0 z M 15,2 l 1,0 0,1 -1,0 z M 21,2 l 1,0 0,1 -1,0 z M 24,2 l 1,0 0,1 -1,0 z M 26,2 l 1,0 0,1 -1,0 z M 28,2 l 1,0 0,1 -1,0 z M 29,2 l 1,0 0,1 -1,0 z M 30,2 l 1,0 0,1 -1,0 z M 32,2 l 1,0 0,1 -1,0 z M 0,3 l 1,0 0,1 -1,0 z M 2,3 l 1,0 0,1 -1,0 z M 3,3 l 1,0 0,1 -1,0 z M 4,3 l 1,0 0,1 -1,0 z M 6,3 l 1,0 0,1 -1,0 z M 8,3 l 1,0 0,1 -1,0 z M 9,3 l 1,0 0,1 -1,0 z M 10,3 l 1,0 0,1 -1,0 z M 12,3 l 1,0 0,1 -1,0 z M 14,3 l 1,0 0,1 -1,0 z M 15,3 l 1,0 0,1 -1,0 z M 17,3 l 1,0 0,1 -1,0 z M 19,3 l 1,0 0,1 -1,0 z M 23,3 l 1,0 0,1 -1,0 z M 24,3 l 1,0 0,1 -1,0 z M 26,3 l 1,0 0,1 -1,0 z M 28,3 l 1,0 0,1 -1,0 z M 29,3 l 1,0 0,1 -1,0 z M 30,3 l 1,0 0,1 -1,0 z M 32,3 l 1,0 0,1 -1,0 z M 0,4 l 1,0 0,1 -1,0 z M 2,4 l 1,0 0,1 -1,0 z M 3,4 l 1,0 0,1 -1,0 z M 4,4 l 1,0 0,1 -1,0 z M 6,4 l 1,0 0,1 -1,0 z M 9,4 l 1,0 0,1 -1,0 z M 15,4 l 1,0 0,1 -1,0 z M 16,4 l 1,0 0,1 -1,0 z M 17,4 l 1,0 0,1 -1,0 z M 18,4 l 1,0 0,1 -1,0 z M 19,4 l 1,0 0,1 -1,0 z M 20,4 l 1,0 0,1 -1,0 z M 23,4 l 1,0 0,1 -1,0 z M 26,4 l 1,0 0,1 -1,0 z M 28,4 l 1,0 0,1 -1,0 z M 29,4 l 1,0 0,1 -1,0 z M 30,4 l 1,0 0,1 -1,0 z M 32,4 l 1,0 0,1 -1,0 z M 0,5 l 1,0 0,1 -1,0 z M 6,5 l 1,0 0,1 -1,0 z M 8,5 l 1,0 0,1 -1,0 z M 9,5 l 1,0 0,1 -1,0 z M 11,5 l 1,0 0,1 -1,0 z M 12,5 l 1,0 0,1 -1,0 z M 17,5 l 1,0 0,1 -1,0 z M 22,5 l 1,0 0,1 -1,0 z M 24,5 l 1,0 0,1 -1,0 z M 26,5 l 1,0 0,1 -1,0 z M 32,5 l 1,0 0,1 -1,0 z M 0,6 l 1,0 0,1 -1,0 z M 1,6 l 1,0 0,1 -1,0 z M 2,6 l 1,0 0,1 -1,0 z M 3,6 l 1,0 0,1 -1,0 z M 4,6 l 1,0 0,1 -1,0 z M 5,6 l 1,0 0,1 -1,0 z M 6,6 l 1,0 0,1 -1,0 z M 8,6 l 1,0 0,1 -1,0 z M 10,6 l 1,0 0,1 -1,0 z M 12,6 l 1,0 0,1 -1,0 z M 14,6 l 1,0 0,1 -1,0 z M 16,6 l 1,0 0,1 -1,0 z M 18,6 l 1,0 0,1 -1,0 z M 20,6 l 1,0 0,1 -1,0 z M 22,6 l 1,0 0,1 -1,0 z M 24,6 l 1,0 0,1 -1,0 z M 26,6 l 1,0 0,1 -1,0 z M 27,6 l 1,0 0,1 -1,0 z M 28,6 l 1,0 0,1 -1,0 z M 29,6 l 1,0 0,1 -1,0 z M 30,6 l 1,0 0,1 -1,0 z M 31,6 l 1,0 0,1 -1,0 z M 32,6 l 1,0 0,1 -1,0 z M 9,7 l 1,0 0,1 -1,0 z M 10,7 l 1,0 0,1 -1,0 z M 11,7 l 1,0 0,1 -1,0 z M 14,7 l 1,0 0,1 -1,0 z M 16,7 l 1,0 0,1 -1,0 z M 18,7 l 1,0 0,1 -1,0 z M 20,7 l 1,0 0,1 -1,0 z M 21,7 l 1,0 0,1 -1,0 z M 22,7 l 1,0 0,1 -1,0 z M 23,7 l 1,0 0,1 -1,0 z M 24,7 l 1,0 0,1 -1,0 z M 0,8 l 1,0 0,1 -1,0 z M 1,8 l 1,0 0,1 -1,0 z M 2,8 l 1,0 0,1 -1,0 z M 3,8 l 1,0 0,1 -1,0 z M 4,8 l 1,0 0,1 -1,0 z M 6,8 l 1,0 0,1 -1,0 z M 7,8 l 1,0 0,1 -1,0 z M 8,8 l 1,0 0,1 -1,0 z M 9,8 l 1,0 0,1 -1,0 z M 11,8 l 1,0 0,1 -1,0 z M 17,8 l 1,0 0,1 -1,0 z M 18,8 l 1,0 0,1 -1,0 z M 20,8 l 1,0 0,1 -1,0 z M 22,8 l 1,0 0,1 -1,0 z M 25,8 l 1,0 0,1 -1,0 z M 27,8 l 1,0 0,1 -1,0 z M 29,8 l 1,0 0,1 -1,0 z M 31,8 l 1,0 0,1 -1,0 z M 1,9 l 1,0 0,1 -1,0 z M 2,9 l 1,0 0,1 -1,0 z M 3,9 l 1,0 0,1 -1,0 z M 4,9 l 1,0 0,1 -1,0 z M 7,9 l 1,0 0,1 -1,0 z M 8,9 l 1,0 0,1 -1,0 z M 10,9 l 1,0 0,1 -1,0 z M 12,9 l 1,0 0,1 -1,0 z M 13,9 l 1,0 0,1 -1,0 z M 14,9 l 1,0 0,1 -1,0 z M 15,9 l 1,0 0,1 -1,0 z M 17,9 l 1,0 0,1 -1,0 z M 18,9 l 1,0 0,1 -1,0 z M 19,9 l 1,0 0,1 -1,0 z M 20,9 l 1,0 0,1 -1,0 z M 21,9 l 1,0 0,1 -1,0 z M 23,9 l 1,0 0,1 -1,0 z M 26,9 l 1,0 0,1 -1,0 z M 30,9 l 1,0 0,1 -1,0 z M 31,9 l 1,0 0,1 -1,0 z M 32,9 l 1,0 0,1 -1,0 z M 0,10 l 1,0 0,1 -1,0 z M 2,10 l 1,0 0,1 -1,0 z M 3,10 l 1,0 0,1 -1,0 z M 4,10 l 1,0 0,1 -1,0 z M 5,10 l 1,0 0,1 -1,0 z M 6,10 l 1,0 0,1 -1,0 z M 7,10 l 1,0 0,1 -1,0 z M 10,10 l 1,0 0,1 -1,0 z M 13,10 l 1,0 0,1 -1,0 z M 14,10 l 1,0 0,1 -1,0 z M 15,10 l 1,0 0,1 -1,0 z M 20,10 l 1,0 0,1 -1,0 z M 21,10 l 1,0 0,1 -1,0 z M 27,10 l 1,0 0,1 -1,0 z M 28,10 l 1,0 0,1 -1,0 z M 29,10 l 1,0 0,1 -1,0 z M 31,10 l 1,0 0,1 -1,0 z M 0,11 l 1,0 0,1 -1,0 z M 1,11 l 1,0 0,1 -1,0 z M 2,11 l 1,0 0,1 -1,0 z M 3,11 l 1,0 0,1 -1,0 z M 4,11 l 1,0 0,1 -1,0 z M 7,11 l 1,0 0,1 -1,0 z M 12,11 l 1,0 0,1 -1,0 z M 13,11 l 1,0 0,1 -1,0 z M 15,11 l 1,0 0,1 -1,0 z M 16,11 l 1,0 0,1 -1,0 z M 21,11 l 1,0 0,1 -1,0 z M 22,11 l 1,0 0,1 -1,0 z M 24,11 l 1,0 0,1 -1,0 z M 25,11 l 1,0 0,1 -1,0 z M 26,11 l 1,0 0,1 -1,0 z M 28,11 l 1,0 0,1 -1,0 z M 30,11 l 1,0 0,1 -1,0 z M 0,12 l 1,0 0,1 -1,0 z M 1,12 l 1,0 0,1 -1,0 z M 3,12 l 1,0 0,1 -1,0 z M 5,12 l 1,0 0,1 -1,0 z M 6,12 l 1,0 0,1 -1,0 z M 9,12 l 1,0 0,1 -1,0 z M 10,12 l 1,0 0,1 -1,0 z M 12,12 l 1,0 0,1 -1,0 z M 14,12 l 1,0 0,1 -1,0 z M 15,12 l 1,0 0,1 -1,0 z M 16,12 l 1,0 0,1 -1,0 z M 17,12 l 1,0 0,1 -1,0 z M 22,12 l 1,0 0,1 -1,0 z M 24,12 l 1,0 0,1 -1,0 z M 25,12 l 1,0 0,1 -1,0 z M 27,12 l 1,0 0,1 -1,0 z M 28,12 l 1,0 0,1 -1,0 z M 29,12 l 1,0 0,1 -1,0 z M 0,13 l 1,0 0,1 -1,0 z M 1,13 l 1,0 0,1 -1,0 z M 2,13 l 1,0 0,1 -1,0 z M 8,13 l 1,0 0,1 -1,0 z M 9,13 l 1,0 0,1 -1,0 z M 16,13 l 1,0 0,1 -1,0 z M 19,13 l 1,0 0,1 -1,0 z M 20,13 l 1,0 0,1 -1,0 z M 23,13 l 1,0 0,1 -1,0 z M 26,13 l 1,0 0,1 -1,0 z M 27,13 l 1,0 0,1 -1,0 z M 31,13 l 1,0 0,1 -1,0 z M 32,13 l 1,0 0,1 -1,0 z M 0,14 l 1,0 0,1 -1,0 z M 4,14 l 1,0 0,1 -1,0 z M 6,14 l 1,0 0,1 -1,0 z M 7,14 l 1,0 0,1 -1,0 z M 10,14 l 1,0 0,1 -1,0 z M 11,14 l 1,0 0,1 -1,0 z M 12,14 l 1,0 0,1 -1,0 z M 15,14 l 1,0 0,1 -1,0 z M 16,14 l 1,0 0,1 -1,0 z M 17,14 l 1,0 0,1 -1,0 z M 18,14 l 1,0 0,1 -1,0 z M 21,14 l 1,0 0,1 -1,0 z M 25,14 l 1,0 0,1 -1,0 z M 26,14 l 1,0 0,1 -1,0 z M 27,14 l 1,0 0,1 -1,0 z M 28,14 l 1,0 0,1 -1,0 z M 31,14 l 1,0 0,1 -1,0 z M 2,15 l 1,0 0,1 -1,0 z M 4,15 l 1,0 0,1 -1,0 z M 5,15 l 1,0 0,1 -1,0 z M 7,15 l 1,0 0,1 -1,0 z M 8,15 l 1,0 0,1 -1,0 z M 11,15 l 1,0 0,1 -1,0 z M 14,15 l 1,0 0,1 -1,0 z M 15,15 l 1,0 0,1 -1,0 z M 20,15 l 1,0 0,1 -1,0 z M 21,15 l 1,0 0,1 -1,0 z M 22,15 l 1,0 0,1 -1,0 z M 25,15 l 1,0 0,1 -1,0 z M 26,15 l 1,0 0,1 -1,0 z M 27,15 l 1,0 0,1 -1,0 z M 30,15 l 1,0 0,1 -1,0 z M 0,16 l 1,0 0,1 -1,0 z M 1,16 l 1,0 0,1 -1,0 z M 2,16 l 1,0 0,1 -1,0 z M 3,16 l 1,0 0,1 -1,0 z M 4,16 l 1,0 0,1 -1,0 z M 5,16 l 1,0 0,1 -1,0 z M 6,16 l 1,0 0,1 -1,0 z M 8,16 l 1,0 0,1 -1,0 z M 9,16 l 1,0 0,1 -1,0 z M 10,16 l 1,0 0,1 -1,0 z M 11,16 l 1,0 0,1 -1,0 z M 17,16 l 1,0 0,1 -1,0 z M 20,16 l 1,0 0,1 -1,0 z M 23,16 l 1,0 0,1 -1,0 z M 24,16 l 1,0 0,1 -1,0 z M 25,16 l 1,0 0,1 -1,0 z M 27,16 l 1,0 0,1 -1,0 z M 28,16 l 1,0 0,1 -1,0 z M 31,16 l 1,0 0,1 -1,0 z M 0,17 l 1,0 0,1 -1,0 z M 2,17 l 1,0 0,1 -1,0 z M 9,17 l 1,0 0,1 -1,0 z M 10,17 l 1,0 0,1 -1,0 z M 12,17 l 1,0 0,1 -1,0 z M 13,17 l 1,0 0,1 -1,0 z M 14,17 l 1,0 0,1 -1,0 z M 16,17 l 1,0 0,1 -1,0 z M 19,17 l 1,0 0,1 -1,0 z M 20,17 l 1,0 0,1 -1,0 z M 23,17 l 1,0 0,1 -1,0 z M 26,17 l 1,0 0,1 -1,0 z M 29,17 l 1,0 0,1 -1,0 z M 31,17 l 1,0 0,1 -1,0 z M 32,17 l 1,0 0,1 -1,0 z M 1,18 l 1,0 0,1 -1,0 z M 2,18 l 1,0 0,1 -1,0 z M 3,18 l 1,0 0,1 -1,0 z M 5,18 l 1,0 0,1 -1,0 z M 6,18 l 1,0 0,1 -1,0 z M 7,18 l 1,0 0,1 -1,0 z M 8,18 l 1,0 0,1 -1,0 z M 10,18 l 1,0 0,1 -1,0 z M 13,18 l 1,0 0,1 -1,0 z M 14,18 l 1,0 0,1 -1,0 z M 15,18 l 1,0 0,1 -1,0 z M 16,18 l 1,0 0,1 -1,0 z M 21,18 l 1,0 0,1 -1,0 z M 22,18 l 1,0 0,1 -1,0 z M 25,18 l 1,0 0,1 -1,0 z M 26,18 l 1,0 0,1 -1,0 z M 29,18 l 1,0 0,1 -1,0 z M 31,18 l 1,0 0,1 -1,0 z M 0,19 l 1,0 0,1 -1,0 z M 2,19 l 1,0 0,1 -1,0 z M 3,19 l 1,0 0,1 -1,0 z M 5,19 l 1,0 0,1 -1,0 z M 7,19 l 1,0 0,1 -1,0 z M 9,19 l 1,0 0,1 -1,0 z M 10,19 l 1,0 0,1 -1,0 z M 12,19 l 1,0 0,1 -1,0 z M 13,19 l 1,0 0,1 -1,0 z M 18,19 l 1,0 0,1 -1,0 z M 19,19 l 1,0 0,1 -1,0 z M 20,19 l 1,0 0,1 -1,0 z M 21,19 l 1,0 0,1 -1,0 z M 22,19 l 1,0 0,1 -1,0 z M 24,19 l 1,0 0,1 -1,0 z M 25,19 l 1,0 0,1 -1,0 z M 30,19 l 1,0 0,1 -1,0 z M 0,20 l 1,0 0,1 -1,0 z M 5,20 l 1,0 0,1 -1,0 z M 6,20 l 1,0 0,1 -1,0 z M 12,20 l 1,0 0,1 -1,0 z M 14,20 l 1,0 0,1 -1,0 z M 17,20 l 1,0 0,1 -1,0 z M 19,20 l 1,0 0,1 -1,0 z M 22,20 l 1,0 0,1 -1,0 z M 24,20 l 1,0 0,1 -1,0 z M 28,20 l 1,0 0,1 -1,0 z M 31,20 l 1,0 0,1 -1,0 z M 0,21 l 1,0 0,1 -1,0 z M 2,21 l 1,0 0,1 -1,0 z M 7,21 l 1,0 0,1 -1,0 z M 9,21 l 1,0 0,1 -1,0 z M 10,21 l 1,0 0,1 -1,0 z M 16,21 l 1,0 0,1 -1,0 z M 18,21 l 1,0 0,1 -1,0 z M 19,21 l 1,0 0,1 -1,0 z M 20,21 l 1,0 0,1 -1,0 z M 21,21 l 1,0 0,1 -1,0 z M 23,21 l 1,0 0,1 -1,0 z M 26,21 l 1,0 0,1 -1,0 z M 29,21 l 1,0 0,1 -1,0 z M 31,21 l 1,0 0,1 -1,0 z M 32,21 l 1,0 0,1 -1,0 z M 0,22 l 1,0 0,1 -1,0 z M 3,22 l 1,0 0,1 -1,0 z M 4,22 l 1,0 0,1 -1,0 z M 5,22 l 1,0 0,1 -1,0 z M 6,22 l 1,0 0,1 -1,0 z M 7,22 l 1,0 0,1 -1,0 z M 8,22 l 1,0 0,1 -1,0 z M 9,22 l 1,0 0,1 -1,0 z M 11,22 l 1,0 0,1 -1,0 z M 12,22 l 1,0 0,1 -1,0 z M 15,22 l 1,0 0,1 -1,0 z M 16,22 l 1,0 0,1 -1,0 z M 18,22 l 1,0 0,1 -1,0 z M 20,22 l 1,0 0,1 -1,0 z M 21,22 l 1,0 0,1 -1,0 z M 22,22 l 1,0 0,1 -1,0 z M 25,22 l 1,0 0,1 -1,0 z M 26,22 l 1,0 0,1 -1,0 z M 27,22 l 1,0 0,1 -1,0 z M 29,22 l 1,0 0,1 -1,0 z M 31,22 l 1,0 0,1 -1,0 z M 0,23 l 1,0 0,1 -1,0 z M 4,23 l 1,0 0,1 -1,0 z M 10,23 l 1,0 0,1 -1,0 z M 11,23 l 1,0 0,1 -1,0 z M 14,23 l 1,0 0,1 -1,0 z M 15,23 l 1,0 0,1 -1,0 z M 16,23 l 1,0 0,1 -1,0 z M 20,23 l 1,0 0,1 -1,0 z M 21,23 l 1,0 0,1 -1,0 z M 23,23 l 1,0 0,1 -1,0 z M 24,23 l 1,0 0,1 -1,0 z M 25,23 l 1,0 0,1 -1,0 z M 26,23 l 1,0 0,1 -1,0 z M 27,23 l 1,0 0,1 -1,0 z M 28,23 l 1,0 0,1 -1,0 z M 29,23 l 1,0 0,1 -1,0 z M 30,23 l 1,0 0,1 -1,0 z M 0,24 l 1,0 0,1 -1,0 z M 2,24 l 1,0 0,1 -1,0 z M 4,24 l 1,0 0,1 -1,0 z M 5,24 l 1,0 0,1 -1,0 z M 6,24 l 1,0 0,1 -1,0 z M 10,24 l 1,0 0,1 -1,0 z M 11,24 l 1,0 0,1 -1,0 z M 17,24 l 1,0 0,1 -1,0 z M 22,24 l 1,0 0,1 -1,0 z M 23,24 l 1,0 0,1 -1,0 z M 24,24 l 1,0 0,1 -1,0 z M 25,24 l 1,0 0,1 -1,0 z M 26,24 l 1,0 0,1 -1,0 z M 27,24 l 1,0 0,1 -1,0 z M 28,24 l 1,0 0,1 -1,0 z M 32,24 l 1,0 0,1 -1,0 z M 8,25 l 1,0 0,1 -1,0 z M 12,25 l 1,0 0,1 -1,0 z M 13,25 l 1,0 0,1 -1,0 z M 14,25 l 1,0 0,1 -1,0 z M 19,25 l 1,0 0,1 -1,0 z M 20,25 l 1,0 0,1 -1,0 z M 24,25 l 1,0 0,1 -1,0 z M 28,25 l 1,0 0,1 -1,0 z M 29,25 l 1,0 0,1 -1,0 z M 30,25 l 1,0 0,1 -1,0 z M 32,25 l 1,0 0,1 -1,0 z M 0,26 l 1,0 0,1 -1,0 z M 1,26 l 1,0 0,1 -1,0 z M 2,26 l 1,0 0,1 -1,0 z M 3,26 l 1,0 0,1 -1,0 z M 4,26 l 1,0 0,1 -1,0 z M 5,26 l 1,0 0,1 -1,0 z M 6,26 l 1,0 0,1 -1,0 z M 8,26 l 1,0 0,1 -1,0 z M 13,26 l 1,0 0,1 -1,0 z M 14,26 l 1,0 0,1 -1,0 z M 15,26 l 1,0 0,1 -1,0 z M 17,26 l 1,0 0,1 -1,0 z M 18,26 l 1,0 0,1 -1,0 z M 20,26 l 1,0 0,1 -1,0 z M 22,26 l 1,0 0,1 -1,0 z M 23,26 l 1,0 0,1 -1,0 z M 24,26 l 1,0 0,1 -1,0 z M 26,26 l 1,0 0,1 -1,0 z M 28,26 l 1,0 0,1 -1,0 z M 29,26 l 1,0 0,1 -1,0 z M 31,26 l 1,0 0,1 -1,0 z M 0,27 l 1,0 0,1 -1,0 z M 6,27 l 1,0 0,1 -1,0 z M 9,27 l 1,0 0,1 -1,0 z M 12,27 l 1,0 0,1 -1,0 z M 13,27 l 1,0 0,1 -1,0 z M 18,27 l 1,0 0,1 -1,0 z M 20,27 l 1,0 0,1 -1,0 z M 21,27 l 1,0 0,1 -1,0 z M 22,27 l 1,0 0,1 -1,0 z M 23,27 l 1,0 0,1 -1,0 z M 24,27 l 1,0 0,1 -1,0 z M 28,27 l 1,0 0,1 -1,0 z M 29,27 l 1,0 0,1 -1,0 z M 30,27 l 1,0 0,1 -1,0 z M 31,27 l 1,0 0,1 -1,0 z M 0,28 l 1,0 0,1 -1,0 z M 2,28 l 1,0 0,1 -1,0 z M 3,28 l 1,0 0,1 -1,0 z M 4,28 l 1,0 0,1 -1,0 z M 6,28 l 1,0 0,1 -1,0 z M 8,28 l 1,0 0,1 -1,0 z M 12,28 l 1,0 0,1 -1,0 z M 14,28 l 1,0 0,1 -1,0 z M 15,28 l 1,0 0,1 -1,0 z M 16,28 l 1,0 0,1 -1,0 z M 17,28 l 1,0 0,1 -1,0 z M 19,28 l 1,0 0,1 -1,0 z M 22,28 l 1,0 0,1 -1,0 z M 24,28 l 1,0 0,1 -1,0 z M 25,28 l 1,0 0,1 -1,0 z M 26,28 l 1,0 0,1 -1,0 z M 27,28 l 1,0 0,1 -1,0 z M 28,28 l 1,0 0,1 -1,0 z M 32,28 l 1,0 0,1 -1,0 z M 0,29 l 1,0 0,1 -1,0 z M 2,29 l 1,0 0,1 -1,0 z M 3,29 l 1,0 0,1 -1,0 z M 4,29 l 1,0 0,1 -1,0 z M 6,29 l 1,0 0,1 -1,0 z M 8,29 l 1,0 0,1 -1,0 z M 9,29 l 1,0 0,1 -1,0 z M 16,29 l 1,0 0,1 -1,0 z M 19,29 l 1,0 0,1 -1,0 z M 20,29 l 1,0 0,1 -1,0 z M 21,29 l 1,0 0,1 -1,0 z M 23,29 l 1,0 0,1 -1,0 z M 24,29 l 1,0 0,1 -1,0 z M 25,29 l 1,0 0,1 -1,0 z M 27,29 l 1,0 0,1 -1,0 z M 28,29 l 1,0 0,1 -1,0 z M 31,29 l 1,0 0,1 -1,0 z M 32,29 l 1,0 0,1 -1,0 z M 0,30 l 1,0 0,1 -1,0 z M 2,30 l 1,0 0,1 -1,0 z M 3,30 l 1,0 0,1 -1,0 z M 4,30 l 1,0 0,1 -1,0 z M 6,30 l 1,0 0,1 -1,0 z M 8,30 l 1,0 0,1 -1,0 z M 9,30 l 1,0 0,1 -1,0 z M 11,30 l 1,0 0,1 -1,0 z M 12,30 l 1,0 0,1 -1,0 z M 15,30 l 1,0 0,1 -1,0 z M 16,30 l 1,0 0,1 -1,0 z M 20,30 l 1,0 0,1 -1,0 z M 23,30 l 1,0 0,1 -1,0 z M 24,30 l 1,0 0,1 -1,0 z M 25,30 l 1,0 0,1 -1,0 z M 26,30 l 1,0 0,1 -1,0 z M 29,30 l 1,0 0,1 -1,0 z M 30,30 l 1,0 0,1 -1,0 z M 0,31 l 1,0 0,1 -1,0 z M 6,31 l 1,0 0,1 -1,0 z M 8,31 l 1,0 0,1 -1,0 z M 11,31 l 1,0 0,1 -1,0 z M 14,31 l 1,0 0,1 -1,0 z M 15,31 l 1,0 0,1 -1,0 z M 16,31 l 1,0 0,1 -1,0 z M 18,31 l 1,0 0,1 -1,0 z M 20,31 l 1,0 0,1 -1,0 z M 21,31 l 1,0 0,1 -1,0 z M 22,31 l 1,0 0,1 -1,0 z M 25,31 l 1,0 0,1 -1,0 z M 27,31 l 1,0 0,1 -1,0 z M 29,31 l 1,0 0,1 -1,0 z M 30,31 l 1,0 0,1 -1,0 z M 0,32 l 1,0 0,1 -1,0 z M 1,32 l 1,0 0,1 -1,0 z M 2,32 l 1,0 0,1 -1,0 z M 3,32 l 1,0 0,1 -1,0 z M 4,32 l 1,0 0,1 -1,0 z M 5,32 l 1,0 0,1 -1,0 z M 6,32 l 1,0 0,1 -1,0 z M 8,32 l 1,0 0,1 -1,0 z M 11,32 l 1,0 0,1 -1,0 z M 15,32 l 1,0 0,1 -1,0 z M 17,32 l 1,0 0,1 -1,0 z M 20,32 l 1,0 0,1 -1,0 z M 22,32 l 1,0 0,1 -1,0 z M 23,32 l 1,0 0,1 -1,0 z M 24,32 l 1,0 0,1 -1,0 z M 26,32 l 1,0 0,1 -1,0 z M 29,32 l 1,0 0,1 -1,0 z M 31,32 l 1,0 0,1 -1,0 z "/></svg>
+      </div>
+      <p style="color:#94A3B8;font-size:12px;margin-top:10px;font-weight:500">Scan for Starter Kit &amp; Slides</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+const deck=document.getElementById('deck');
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);deck.style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+const S=document.querySelectorAll('.slide'),T=S.length;let C=0;
+function go(n){S.forEach(s=>{s.classList.remove('active');s.querySelectorAll('.anim,.grow,.grow-late,.grow-later,.fade-late').forEach(a=>a.style.animation='none')});
+void deck.offsetWidth;
+S[n].classList.add('active');S[n].querySelectorAll('.anim,.grow,.grow-late,.grow-later,.fade-late').forEach(a=>{a.style.animation=''});
+document.getElementById('counter').textContent=`${n+1} / ${T}`;
+document.getElementById('progress').style.width=`${((n+1)/T)*100}%`;
+if(n>0)document.getElementById('nav-hint').style.opacity='0'}
+function next(){if(C<T-1){C++;go(C)}}function prev(){if(C>0){C--;go(C)}}
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home'){C=0;go(C)}else if(e.key==='End'){C=T-1;go(C)}
+  else if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}});
+document.addEventListener('click',e=>{if(e.clientX>innerWidth/2)next();else prev()});
+C=Math.min(Math.max((parseInt(location.hash.slice(1))||1)-1,0),T-1);go(C);
+</script>
+</body>
+</html>
